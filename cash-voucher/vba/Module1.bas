@@ -128,6 +128,8 @@ Public Function ArabicText(ByVal id As Long) As String
             "0020 0642 0628 0644 0020 0625 0639 0627 062F 0629 0020 0627 0644 0637 0628 0627 0639 0629 003A")
     Case 415: ArabicText = UnicodeText("0627 0644 0645 0628 0644 063A 0020 063A 064A 0631 0020 0635 0627 0644 062D 0020 0644 0644 0637 0628 0627 0639 0629 002E 0020 0623 062F 062E 0644 0020 " & _
             "0645 0628 0644 063A 064B 0627 0020 0645 0648 062C 0628 064B 0627 0020 0635 062D 064A 062D 064B 0627 002E")
+    Case 416: ArabicText = UnicodeText("0623 062F 062E 0644 0020 0627 0633 0645 0020 0627 0644 0633 064A 062F 0020 002F 0020 0627 0644 062C 0647 0629 0020 0641 064A 0020 0627 0644 062E 0644 " & _
+            "064A 0629 0020 0043 0035 0020 0642 0628 0644 0020 0627 0644 0637 0628 0627 0639 0629 0020 0648 062D 0641 0638 0020 0050 0044 0046 002E")
     End Select
 End Function
 
@@ -298,7 +300,7 @@ End Function
 Public Sub PrintAndPDF()
     Static busy As Boolean
     Dim tempPath As String, pdfPath As String, stem As String, serial As String
-    Dim title As String, message As String, i As Long, printed As Boolean, committed As Boolean
+    Dim title As String, message As String, entity As String, i As Long, printed As Boolean, committed As Boolean
     If busy Then Exit Sub
     busy = True
     On Error GoTo Failed
@@ -311,8 +313,12 @@ Public Sub PrintAndPDF()
     If Not IsNumeric(Sheet1.Range("G22").Value2) Then message = ArabicText(415): GoTo Done
     If Sheet1.Range("G22").Value2 <= 0 Or Sheet1.Range("G22").Value2 > 999999999999.99@ Then message = ArabicText(415): GoTo Done
     serial = CStr(Sheet1.Range("C4").Value2)
-    stem = Left$(ThisWorkbook.Name, InStrRev(ThisWorkbook.Name, ".") - 1) & " - " & serial
+    If IsError(Sheet1.Range("C5").Value2) Then message = ArabicText(416): GoTo Done
+    entity = Trim$(CStr(Sheet1.Range("C5").Value2))
+    If Len(entity) = 0 Then message = ArabicText(416): GoTo Done
+    stem = entity & " - " & serial
     For i = 1 To Len(stem)
+        If AscW(Mid$(stem, i, 1)) >= 0 And AscW(Mid$(stem, i, 1)) < 32 Then Mid$(stem, i, 1) = "_"
         If InStr(1, "\/:*?""<>|", Mid$(stem, i, 1), vbBinaryCompare) > 0 Then Mid$(stem, i, 1) = "_"
     Next i
     pdfPath = ThisWorkbook.Path & Application.PathSeparator & stem & ".pdf"
