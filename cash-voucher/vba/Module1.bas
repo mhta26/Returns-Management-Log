@@ -115,28 +115,31 @@ Public Function ArabicText(ByVal id As Long) As String
             "0628 0627 0633 0645 0020 0644 062D 0641 0638 0020 0646 0633 062E 0629 0020 0642 0627 0628 0644 0629 0020 0644 0644 062A 0639 062F 064A 0644 002E")
     Case 405: ArabicText = UnicodeText("0627 062D 0641 0638 0020 0627 0644 0645 0644 0641 0020 0628 0635 064A 063A 0629 0020 0058 004C 0053 004D 0020 0644 0644 062D 0641 0627 0638 0020 0639 " & _
             "0644 0649 0020 0627 0644 062A 0631 0642 064A 0645 0020 0648 0627 0644 062A 0641 0642 064A 0637 0020 0627 0644 062A 0644 0642 0627 0626 064A 002E")
-    Case 410: ArabicText = UnicodeText("0627 0644 0637 0628 0627 0639 0629 0020 0648 062D 0641 0638 0020 0050 0044 0046")
+    Case 410: ArabicText = UnicodeText("0637 0628 0627 0639 0629 0020 0648 062A 0631 062D 064A 0644")
     Case 411: ArabicText = UnicodeText("0627 062D 0641 0638 0020 0627 0644 0645 0635 0646 0641 0020 0623 0648 0644 064B 0627 0020 0641 064A 0020 0645 062C 0644 062F 0020 0645 062D 0644 064A " & _
             "0020 0642 0627 0628 0644 0020 0644 0644 0643 062A 0627 0628 0629 060C 0020 062B 0645 0020 0623 0639 062F 0020 0627 0644 0645 062D 0627 0648 0644 0629 " & _
             "002E")
     Case 412: ArabicText = UnicodeText("062A 0639 0630 0631 0020 0625 0643 0645 0627 0644 0020 0627 0644 0639 0645 0644 064A 0629 002E 0020 0644 0645 0020 062A 064F 0645 0633 062D 0020 0627 " & _
             "0644 0645 062F 062E 0644 0627 062A 002E 0020 0627 0644 062A 0641 0627 0635 064A 0644 003A")
-    Case 413: ArabicText = UnicodeText("062A 0645 062A 0020 0627 0644 0637 0628 0627 0639 0629 0020 0648 062D 0641 0638 0020 0050 0044 0046 0020 0648 0627 0644 0645 0635 0646 0641 0020 0628 " & _
-            "0627 0644 0631 0642 0645 0020 0627 0644 062A 0627 0644 064A 003A")
-    Case 414: ArabicText = UnicodeText("062A 0645 0020 062D 0641 0638 0020 0050 0044 0046 060C 0020 0644 0643 0646 0020 0644 0645 0020 064A 064F 062D 0641 0638 0020 0627 0644 0645 0635 0646 " & _
-            "0641 0020 0628 0627 0644 0631 0642 0645 0020 0627 0644 062A 0627 0644 064A 002E 0020 062A 062D 0642 0642 0020 0645 0646 0020 0627 0644 062D 0641 0638 " & _
-            "0020 0642 0628 0644 0020 0625 0639 0627 062F 0629 0020 0627 0644 0637 0628 0627 0639 0629 003A")
+    Case 413: ArabicText = UnicodeText("062A 0645 062A 0020 0627 0644 0637 0628 0627 0639 0629 0020 0648 0627 0644 062A 0631 062D 064A 0644 0020 0648 062D 0641 0638 0020 0627 0644 0645 0635 " & _
+            "0646 0641 0020 0628 0627 0644 0631 0642 0645 0020 0627 0644 062A 0627 0644 064A 002E")
+    Case 414: ArabicText = UnicodeText("0623 064F 0631 0633 0644 062A 0020 0645 0647 0645 0629 0020 0627 0644 0637 0628 0627 0639 0629 060C 0020 0644 0643 0646 0020 0644 0645 0020 064A 0643 " & _
+            "062A 0645 0644 0020 062D 0641 0638 0020 0627 0644 0645 0635 0646 0641 0020 0648 0627 0644 062A 0631 062D 064A 0644 002E 0020 0644 0645 0020 064A 064F " & _
+            "0639 062A 0645 062F 0020 0627 0644 0642 064A 062F 0020 0627 0644 062C 062F 064A 062F 061B 0020 062A 062D 0642 0642 0020 0645 0646 0020 0627 0644 0633 " & _
+            "062C 0644 0020 0648 0631 0642 0645 0020 0627 0644 0625 0630 0646 0020 0642 0628 0644 0020 0625 0639 0627 062F 0629 0020 0627 0644 0637 0628 0627 0639 " & _
+            "0629 002E")
     Case 415: ArabicText = UnicodeText("0627 0644 0645 0628 0644 063A 0020 063A 064A 0631 0020 0635 0627 0644 062D 0020 0644 0644 0637 0628 0627 0639 0629 002E 0020 0623 062F 062E 0644 0020 " & _
             "0645 0628 0644 063A 064B 0627 0020 0645 0648 062C 0628 064B 0627 0020 0635 062D 064A 062D 064B 0627 002E")
     Case 416: ArabicText = UnicodeText("0623 062F 062E 0644 0020 0627 0633 0645 0020 0627 0644 0633 064A 062F 0020 002F 0020 0627 0644 062C 0647 0629 0020 0641 064A 0020 0627 0644 062E 0644 " & _
-            "064A 0629 0020 0043 0035 0020 0642 0628 0644 0020 0627 0644 0637 0628 0627 0639 0629 0020 0648 062D 0641 0638 0020 0050 0044 0046 002E")
+            "064A 0629 0020 0043 0035 0020 0642 0628 0644 0020 0627 0644 0637 0628 0627 0639 0629 0020 0648 0627 0644 062A 0631 062D 064A 0644 002E")
     Case 417: ArabicText = UnicodeText("0631 0642 0645 0020 0627 0644 0625 0630 0646 0020 0645 0648 062C 0648 062F 0020 0628 0627 0644 0641 0639 0644 0020 0641 064A 0020 0633 062C 0644 0020 " & _
             "0623 0630 0648 0646 0627 062A 0020 0627 0644 0635 0631 0641 002E 0020 0644 0645 0020 062A 0628 062F 0623 0020 0627 0644 0637 0628 0627 0639 0629 0020 " & _
             "0648 0644 0645 0020 064A 0636 0641 0020 0633 062C 0644 0020 0645 0643 0631 0631 002E")
     Case 418: ArabicText = UnicodeText("062A 0639 0630 0631 0020 0627 0644 062A 0631 062D 064A 0644 003A 0020 0635 0641 062D 0629 0020 0627 0644 0633 062C 0644 0020 0645 062D 0645 064A 0629 " & _
             "0020 0623 0648 0020 0635 0641 0020 0627 0644 0625 062C 0645 0627 0644 064A 0627 062A 0020 063A 064A 0631 0020 0635 0627 0644 062D 002E")
-    Case 419: ArabicText = UnicodeText("062A 0645 062A 0020 0627 0644 0637 0628 0627 0639 0629 0020 0648 062D 0641 0638 0020 0050 0044 0046 0020 0648 062A 0631 062D 064A 0644 0020 0627 0644 " & _
-            "0625 0630 0646 0020 0648 062D 0641 0638 0020 0627 0644 0645 0635 0646 0641 0020 0628 0627 0644 0631 0642 0645 0020 0627 0644 062A 0627 0644 064A 003A")
+    Case 419: ArabicText = UnicodeText("062A 0645 062A 0020 0627 0644 0637 0628 0627 0639 0629 0020 0648 062A 0631 062D 064A 0644 0020 0627 0644 0625 0630 0646 0020 0625 0644 0649 0020 0627 " & _
+            "0644 0633 062C 0644 0020 0648 062D 0641 0638 0020 0627 0644 0645 0635 0646 0641 0020 0628 0627 0644 0631 0642 0645 0020 0627 0644 062A 0627 0644 064A " & _
+            "002E")
     End Select
 End Function
 
@@ -304,10 +307,10 @@ Public Function LatinDigits(ByVal value As String) As String
 End Function
 
 
-Public Sub PrintAndPDF()
+Public Sub PrintAndPost()
     Static busy As Boolean
-    Dim tempPath As String, pdfPath As String, stem As String, serial As String
-    Dim title As String, message As String, entity As String, i As Long, printed As Boolean, committed As Boolean
+    Dim serial As String
+    Dim title As String, message As String, entity As String, printed As Boolean
     Dim logRow As Long, footerRow As Long, originalFooter As Long, logAdded As Boolean, insertedRow As Boolean
     Dim rowBackup As Variant, footerBackup As Variant, oldEvents As Boolean, eventsCaptured As Boolean
     Dim saveSucceeded As Boolean, errorDetails As String
@@ -327,26 +330,10 @@ Public Sub PrintAndPDF()
     entity = Trim$(CStr(Sheet1.Range("C5").Value2))
     If Len(entity) = 0 Then message = ArabicText(416): GoTo Done
     logRow = AvailableLogRow(serial, footerRow)
-    stem = entity & " - " & serial
-    For i = 1 To Len(stem)
-        If AscW(Mid$(stem, i, 1)) >= 0 And AscW(Mid$(stem, i, 1)) < 32 Then Mid$(stem, i, 1) = "_"
-        If InStr(1, "\/:*?""<>|", Mid$(stem, i, 1), vbBinaryCompare) > 0 Then Mid$(stem, i, 1) = "_"
-    Next i
-    pdfPath = ThisWorkbook.Path & Application.PathSeparator & stem & ".pdf"
-    i = 1
-    Do While Len(Dir$(pdfPath)) > 0
-        i = i + 1
-        pdfPath = ThisWorkbook.Path & Application.PathSeparator & stem & " (" & CStr(i) & ").pdf"
-    Loop
-    tempPath = ThisWorkbook.Path & Application.PathSeparator & "~voucher_" & Format$(Now, "yyyymmdd_hhnnss") & "_" & Format$(Timer * 100, "00000000") & ".pdf"
-    Sheet1.ExportAsFixedFormat Type:=xlTypePDF, Filename:=tempPath, Quality:=xlQualityStandard, IncludeDocProperties:=True, IgnorePrintAreas:=False, OpenAfterPublish:=False
     Sheet1.Activate
     ' Excel's print dialog selects the installed printer and copy count, then prints.
     If Not Application.Dialogs(xlDialogPrint).Show Then GoTo Done
     printed = True
-    Name tempPath As pdfPath
-    tempPath = ""
-    committed = True
     oldEvents = Application.EnableEvents
     eventsCaptured = True
     Application.EnableEvents = False
@@ -369,17 +356,15 @@ Public Sub PrintAndPDF()
     ThisWorkbook.Save
     If ThisWorkbook.Saved And CStr(Sheet1.Range("C4").Value2) <> serial Then
         saveSucceeded = True
-        message = ArabicText(419) & vbCrLf & pdfPath
+        message = ArabicText(419)
     Else
-        message = ArabicText(414) & vbCrLf & pdfPath
+        message = ArabicText(414)
     End If
     GoTo Done
 Failed:
     errorDetails = Err.Description
     message = ArabicText(412) & vbCrLf & errorDetails
-    If committed Then message = ArabicText(414) & vbCrLf & pdfPath & vbCrLf & errorDetails
-    ' Retain an exported PDF if printing succeeded but renaming failed.
-    If printed And Len(tempPath) > 0 Then message = message & vbCrLf & tempPath
+    If printed Then message = ArabicText(414) & vbCrLf & errorDetails
 Done:
     On Error Resume Next
     If logAdded And Not saveSucceeded Then
@@ -393,7 +378,6 @@ Done:
         Sheet2.Range("F" & footerRow & ":G" & footerRow).Formula = footerBackup
     End If
     If eventsCaptured Then Application.EnableEvents = oldEvents
-    If Not printed And Len(tempPath) > 0 Then Kill tempPath
     busy = False
     If Len(message) > 0 Then ThisWorkbook.ShowNotice message, title
     On Error GoTo 0
