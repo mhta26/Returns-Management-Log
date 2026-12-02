@@ -426,6 +426,7 @@ Private Sub WriteLogRow(ByVal targetRow As Long, ByVal serial As String, ByVal e
     record(1, 4) = Left$(summary, 32767)
     record(1, 5) = Sheet1.Range("G22").Value2
     record(1, 6) = Sheet1.Range("G7").Value2
+    Sheet2.Cells(targetRow, 2).NumberFormat = "@"
     Sheet2.Range("B" & targetRow & ":G" & targetRow).Value2 = record
     Sheet2.Cells(targetRow, 1).Formula = "=ROW()-3"
 End Sub

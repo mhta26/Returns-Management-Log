@@ -59,6 +59,7 @@ Private Sub PrepareNumber()
     oldEvents = Application.EnableEvents
     On Error GoTo Failed
     Application.EnableEvents = False
+    Sheet1.Range("C4").NumberFormat = "@"
     Sheet1.Range("C4").Value2 = nextValue
     Sheet1.Calculate
     FitAmountRow
