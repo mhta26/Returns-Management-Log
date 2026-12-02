@@ -182,34 +182,34 @@ Private Function BelowThousand(ByVal n As Long, ByVal followingNoun As Boolean) 
     BelowThousand = JoinWords(firstPart, BelowHundred(tail, False))
 End Function
 
-Private Function ScaleGroup(ByVal group As Long, ByVal scale As Long, ByVal followingCurrency As Boolean) As String
-    Dim base As Long, tail As Long, firstPart As String, secondPart As String, unit As String
-    base = 300 + scale * 10
-    tail = group Mod 100
-    If group = 1 Then
-        ScaleGroup = ArabicText(base)
-    ElseIf group = 2 Then
-        If followingCurrency Then ScaleGroup = ArabicText(base + 2) Else ScaleGroup = ArabicText(base + 1)
-    ElseIf group >= 100 And (tail = 1 Or tail = 2) Then
-        ' Explicit scale decomposition keeps 101/102 groups unambiguous and grammatical.
-        firstPart = BelowThousand(group - tail, True) & " " & ArabicText(base)
+Private Function ScaleAmountWords(ByVal groupValue As Long, ByVal scaleIndex As Long, ByVal followingCurrency As Boolean) As String
+    Dim textBase As Long, tail As Long, firstPart As String, secondPart As String, scaleLabel As String
+    textBase = 300 + scaleIndex * 10
+    tail = groupValue Mod 100
+    If groupValue = 1 Then
+        ScaleAmountWords = ArabicText(textBase)
+    ElseIf groupValue = 2 Then
+        If followingCurrency Then ScaleAmountWords = ArabicText(textBase + 2) Else ScaleAmountWords = ArabicText(textBase + 1)
+    ElseIf groupValue >= 100 And (tail = 1 Or tail = 2) Then
+        ' Explicit scaleIndex decomposition keeps 101/102 groups unambiguous and grammatical.
+        firstPart = BelowThousand(groupValue - tail, True) & " " & ArabicText(textBase)
         If tail = 1 Then
-            secondPart = ArabicText(base)
+            secondPart = ArabicText(textBase)
         ElseIf followingCurrency Then
-            secondPart = ArabicText(base + 2)
+            secondPart = ArabicText(textBase + 2)
         Else
-            secondPart = ArabicText(base + 1)
+            secondPart = ArabicText(textBase + 1)
         End If
-        ScaleGroup = JoinWords(firstPart, secondPart)
+        ScaleAmountWords = JoinWords(firstPart, secondPart)
     Else
         If tail >= 3 And tail <= 10 Then
-            unit = ArabicText(base + 3)
+            scaleLabel = ArabicText(textBase + 3)
         ElseIf tail >= 11 And Not followingCurrency Then
-            unit = ArabicText(base + 4)
+            scaleLabel = ArabicText(textBase + 4)
         Else
-            unit = ArabicText(base)
+            scaleLabel = ArabicText(textBase)
         End If
-        ScaleGroup = BelowThousand(group, True) & " " & unit
+        ScaleAmountWords = BelowThousand(groupValue, True) & " " & scaleLabel
     End If
 End Function
 
@@ -231,7 +231,7 @@ Private Function WholeWords(ByVal number As Currency, ByVal followingCurrency As
             If i = 0 Then
                 part = BelowThousand(groups(i), followingCurrency)
             Else
-                part = ScaleGroup(groups(i), i, followingCurrency And lowest = i)
+                part = ScaleAmountWords(groups(i), i, followingCurrency And lowest = i)
             End If
             WholeWords = JoinWords(WholeWords, part)
         End If
