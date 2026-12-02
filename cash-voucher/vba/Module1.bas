@@ -130,6 +130,13 @@ Public Function ArabicText(ByVal id As Long) As String
             "0645 0628 0644 063A 064B 0627 0020 0645 0648 062C 0628 064B 0627 0020 0635 062D 064A 062D 064B 0627 002E")
     Case 416: ArabicText = UnicodeText("0623 062F 062E 0644 0020 0627 0633 0645 0020 0627 0644 0633 064A 062F 0020 002F 0020 0627 0644 062C 0647 0629 0020 0641 064A 0020 0627 0644 062E 0644 " & _
             "064A 0629 0020 0043 0035 0020 0642 0628 0644 0020 0627 0644 0637 0628 0627 0639 0629 0020 0648 062D 0641 0638 0020 0050 0044 0046 002E")
+    Case 417: ArabicText = UnicodeText("0631 0642 0645 0020 0627 0644 0625 0630 0646 0020 0645 0648 062C 0648 062F 0020 0628 0627 0644 0641 0639 0644 0020 0641 064A 0020 0633 062C 0644 0020 " & _
+            "0623 0630 0648 0646 0627 062A 0020 0627 0644 0635 0631 0641 002E 0020 0644 0645 0020 062A 0628 062F 0623 0020 0627 0644 0637 0628 0627 0639 0629 0020 " & _
+            "0648 0644 0645 0020 064A 0636 0641 0020 0633 062C 0644 0020 0645 0643 0631 0631 002E")
+    Case 418: ArabicText = UnicodeText("062A 0639 0630 0631 0020 0627 0644 062A 0631 062D 064A 0644 003A 0020 0635 0641 062D 0629 0020 0627 0644 0633 062C 0644 0020 0645 062D 0645 064A 0629 " & _
+            "0020 0623 0648 0020 0635 0641 0020 0627 0644 0625 062C 0645 0627 0644 064A 0627 062A 0020 063A 064A 0631 0020 0635 0627 0644 062D 002E")
+    Case 419: ArabicText = UnicodeText("062A 0645 062A 0020 0627 0644 0637 0628 0627 0639 0629 0020 0648 062D 0641 0638 0020 0050 0044 0046 0020 0648 062A 0631 062D 064A 0644 0020 0627 0644 " & _
+            "0625 0630 0646 0020 0648 062D 0641 0638 0020 0627 0644 0645 0635 0646 0641 0020 0628 0627 0644 0631 0642 0645 0020 0627 0644 062A 0627 0644 064A 003A")
     End Select
 End Function
 
@@ -301,6 +308,9 @@ Public Sub PrintAndPDF()
     Static busy As Boolean
     Dim tempPath As String, pdfPath As String, stem As String, serial As String
     Dim title As String, message As String, entity As String, i As Long, printed As Boolean, committed As Boolean
+    Dim logRow As Long, footerRow As Long, originalFooter As Long, logAdded As Boolean, insertedRow As Boolean
+    Dim rowBackup As Variant, footerBackup As Variant, oldEvents As Boolean, eventsCaptured As Boolean
+    Dim saveSucceeded As Boolean, errorDetails As String
     If busy Then Exit Sub
     busy = True
     On Error GoTo Failed
@@ -316,6 +326,7 @@ Public Sub PrintAndPDF()
     If IsError(Sheet1.Range("C5").Value2) Then message = ArabicText(416): GoTo Done
     entity = Trim$(CStr(Sheet1.Range("C5").Value2))
     If Len(entity) = 0 Then message = ArabicText(416): GoTo Done
+    logRow = AvailableLogRow(serial, footerRow)
     stem = entity & " - " & serial
     For i = 1 To Len(stem)
         If AscW(Mid$(stem, i, 1)) >= 0 And AscW(Mid$(stem, i, 1)) < 32 Then Mid$(stem, i, 1) = "_"
@@ -336,22 +347,91 @@ Public Sub PrintAndPDF()
     Name tempPath As pdfPath
     tempPath = ""
     committed = True
+    oldEvents = Application.EnableEvents
+    eventsCaptured = True
+    Application.EnableEvents = False
+    originalFooter = footerRow
+    footerBackup = Sheet2.Range("F" & footerRow & ":G" & footerRow).Formula
+    If logRow = footerRow Then
+        Sheet2.Rows(footerRow).Insert Shift:=xlShiftDown
+        insertedRow = True
+        logAdded = True
+        Sheet2.Range("A" & (footerRow - 1) & ":G" & (footerRow - 1)).Copy Destination:=Sheet2.Range("A" & logRow & ":G" & logRow)
+        footerRow = footerRow + 1
+    Else
+        rowBackup = Sheet2.Range("A" & logRow & ":G" & logRow).Formula
+        logAdded = True
+    End If
+    WriteLogRow logRow, serial, entity
+    Sheet2.Cells(footerRow, 6).Formula = "=SUM(F4:F" & (footerRow - 1) & ")"
+    If insertedRow Then Sheet2.Cells(footerRow, 7).Formula = Replace(CStr(footerBackup(1, 2)), "G" & (originalFooter - 1), "G" & (footerRow - 1))
+    Application.EnableEvents = oldEvents
     ThisWorkbook.Save
     If ThisWorkbook.Saved And CStr(Sheet1.Range("C4").Value2) <> serial Then
-        message = ArabicText(413) & vbCrLf & pdfPath
+        saveSucceeded = True
+        message = ArabicText(419) & vbCrLf & pdfPath
     Else
         message = ArabicText(414) & vbCrLf & pdfPath
     End If
     GoTo Done
 Failed:
-    message = ArabicText(412) & vbCrLf & Err.Description
-    If committed Then message = ArabicText(414) & vbCrLf & pdfPath & vbCrLf & Err.Description
+    errorDetails = Err.Description
+    message = ArabicText(412) & vbCrLf & errorDetails
+    If committed Then message = ArabicText(414) & vbCrLf & pdfPath & vbCrLf & errorDetails
     ' Retain an exported PDF if printing succeeded but renaming failed.
     If printed And Len(tempPath) > 0 Then message = message & vbCrLf & tempPath
 Done:
     On Error Resume Next
+    If logAdded And Not saveSucceeded Then
+        Application.EnableEvents = False
+        If insertedRow Then
+            Sheet2.Rows(logRow).Delete
+            footerRow = logRow
+        Else
+            Sheet2.Range("A" & logRow & ":G" & logRow).Formula = rowBackup
+        End If
+        Sheet2.Range("F" & footerRow & ":G" & footerRow).Formula = footerBackup
+    End If
+    If eventsCaptured Then Application.EnableEvents = oldEvents
     If Not printed And Len(tempPath) > 0 Then Kill tempPath
     busy = False
     If Len(message) > 0 Then ThisWorkbook.ShowNotice message, title
     On Error GoTo 0
+End Sub
+
+
+Private Function AvailableLogRow(ByVal serial As String, ByRef footerRow As Long) As Long
+    Dim r As Long
+    If Sheet2.ProtectContents Then Err.Raise vbObjectError + 720, "AvailableLogRow", ArabicText(418)
+    footerRow = Sheet2.Cells(Sheet2.Rows.Count, 1).End(xlUp).Row
+    If footerRow < 5 Or Not Sheet2.Cells(footerRow, 6).HasFormula Then Err.Raise vbObjectError + 721, "AvailableLogRow", ArabicText(418)
+    For r = 4 To footerRow - 1
+        If IsError(Sheet2.Cells(r, 2).Value2) Then Err.Raise vbObjectError + 722, "AvailableLogRow", ArabicText(418)
+        If StrComp(Trim$(CStr(Sheet2.Cells(r, 2).Value2)), Trim$(serial), vbTextCompare) = 0 Then
+            Err.Raise vbObjectError + 723, "AvailableLogRow", ArabicText(417)
+        End If
+        If AvailableLogRow = 0 And Application.CountA(Sheet2.Range("B" & r & ":G" & r)) = 0 Then AvailableLogRow = r
+    Next r
+    If AvailableLogRow = 0 Then AvailableLogRow = footerRow
+End Function
+
+Private Sub WriteLogRow(ByVal targetRow As Long, ByVal serial As String, ByVal entity As String)
+    Dim r As Long, summary As String, itemText As String, record(1 To 1, 1 To 6) As Variant
+    For r = 10 To 21
+        If Not IsError(Sheet1.Cells(r, 2).Value2) Then
+            itemText = Trim$(CStr(Sheet1.Cells(r, 2).Value2))
+            If Len(itemText) > 0 Then
+                If Len(summary) > 0 Then summary = summary & " | "
+                summary = summary & itemText
+            End If
+        End If
+    Next r
+    record(1, 1) = serial
+    record(1, 2) = Sheet1.Range("G4").Value2
+    record(1, 3) = entity
+    record(1, 4) = Left$(summary, 32767)
+    record(1, 5) = Sheet1.Range("G22").Value2
+    record(1, 6) = Sheet1.Range("G7").Value2
+    Sheet2.Range("B" & targetRow & ":G" & targetRow).Value2 = record
+    Sheet2.Cells(targetRow, 1).Formula = "=ROW()-3"
 End Sub
