@@ -4,7 +4,7 @@ from oletools.olevba import VBA_Parser
 codes={n:c for _,_,n,c in VBA_Parser(sys.argv[1]).extract_macros()}
 s=codes['Module1.bas']
 flow=s[s.index('Public Sub PrintAndPost()'):s.index('Private Function AvailableLogRow(')]
-steps=['logRow = AvailableLogRow(serial, footerRow)','If Not Application.Dialogs(xlDialogPrint).Show Then GoTo Done','WriteLogRow logRow, serial, entity','ThisWorkbook.Save','saveSucceeded = True']
+steps=['logRow = AvailableLogRow(serial, footerRow)','If Not Application.Dialogs(xlDialogPrint).Show Then GoTo Done','WriteLogRow logRow, serial, entity','Set inputBackup = SnapshotVoucherInputs()','ClearVoucherInputs inputBackup','ThisWorkbook.SavePostedVoucher','saveSucceeded = True']
 positions=[flow.index(t) for t in steps];assert positions==sorted(positions)
 assert 'If logAdded And Not saveSucceeded Then' in flow
 assert 'Sheet2.Rows(logRow).Delete' in flow
@@ -21,3 +21,17 @@ for name,c in codes.items():
  procedures=re.findall(r'^(?:Public |Private )?(?:Sub|Function) (\w+)',c,re.M|re.I)
  assert len(procedures)==len(set(n.lower() for n in procedures)),name
 print('PASS: preflight duplicate guard, output/save order, field mapping, capacity growth, totals, rollback and event restoration.')
+
+wb=codes['ThisWorkbook.cls']
+assert 'Public Sub SavePostedVoucher()' in wb
+controlled=wb[wb.index('Public Sub SavePostedVoucher()'):]
+steps=['Application.EnableEvents = False','PrepareNumber','Me.Save','PendingNumber = False']
+positions=[controlled.index(t) for t in steps];assert positions==sorted(positions)
+assert 'RestoreNumber' in controlled
+assert 'Public Function NextVoucher(' in wb
+assert flow.index('nextSerial = ThisWorkbook.NextVoucher(serial)') < flow.index('Application.Dialogs(xlDialogPrint)')
+assert 'RestoreVoucherInputs inputBackup' in flow
+assert 'If Not cell.HasFormula Then backup.Add' in s
+assert 'C5,B6,D6,F6,B10:F21,H10:H21' in s
+assert 'MergeArea.ClearContents' in s
+print('PASS: direct controlled save independent of events, input backup/reset/restore, next-number preflight.')

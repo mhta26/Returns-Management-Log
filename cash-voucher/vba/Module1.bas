@@ -135,11 +135,15 @@ Public Function ArabicText(ByVal id As Long) As String
     Case 417: ArabicText = UnicodeText("0631 0642 0645 0020 0627 0644 0625 0630 0646 0020 0645 0648 062C 0648 062F 0020 0628 0627 0644 0641 0639 0644 0020 0641 064A 0020 0633 062C 0644 0020 " & _
             "0623 0630 0648 0646 0627 062A 0020 0627 0644 0635 0631 0641 002E 0020 0644 0645 0020 062A 0628 062F 0623 0020 0627 0644 0637 0628 0627 0639 0629 0020 " & _
             "0648 0644 0645 0020 064A 0636 0641 0020 0633 062C 0644 0020 0645 0643 0631 0631 002E")
-    Case 418: ArabicText = UnicodeText("062A 0639 0630 0631 0020 0627 0644 062A 0631 062D 064A 0644 003A 0020 0635 0641 062D 0629 0020 0627 0644 0633 062C 0644 0020 0645 062D 0645 064A 0629 " & _
-            "0020 0623 0648 0020 0635 0641 0020 0627 0644 0625 062C 0645 0627 0644 064A 0627 062A 0020 063A 064A 0631 0020 0635 0627 0644 062D 002E")
-    Case 419: ArabicText = UnicodeText("062A 0645 062A 0020 0627 0644 0637 0628 0627 0639 0629 0020 0648 062A 0631 062D 064A 0644 0020 0627 0644 0625 0630 0646 0020 0625 0644 0649 0020 0627 " & _
-            "0644 0633 062C 0644 0020 0648 062D 0641 0638 0020 0627 0644 0645 0635 0646 0641 0020 0628 0627 0644 0631 0642 0645 0020 0627 0644 062A 0627 0644 064A " & _
-            "002E")
+    Case 418: ArabicText = UnicodeText("062A 0639 0630 0631 0020 0627 0644 0625 0643 0645 0627 0644 003A 0020 0627 0644 0646 0645 0648 0630 062C 0020 0623 0648 0020 0627 0644 0633 062C 0644 " & _
+            "0020 0645 062D 0645 064A 060C 0020 0623 0648 0020 0635 0641 0020 0625 062C 0645 0627 0644 064A 0627 062A 0020 0627 0644 0633 062C 0644 0020 063A 064A " & _
+            "0631 0020 0635 0627 0644 062D 002E")
+    Case 419: ArabicText = UnicodeText("062A 0645 062A 0020 0627 0644 0637 0628 0627 0639 0629 0020 0648 062A 0631 062D 064A 0644 0020 0627 0644 0625 0630 0646 0020 0648 062D 0641 0638 0020 " & _
+            "0627 0644 0633 062C 0644 0020 0648 062A 0641 0631 064A 063A 0020 0627 0644 0645 062F 062E 0644 0627 062A 002E 0020 0631 0642 0645 0020 0627 0644 0625 " & _
+            "0630 0646 0020 0627 0644 062C 062F 064A 062F 003A")
+    Case 422: ArabicText = UnicodeText("062A 0639 0630 0631 0020 0627 0639 062A 0645 0627 062F 0020 0627 0644 062D 0641 0638 0020 0648 0627 0644 062A 0631 062D 064A 0644 002E 0020 0623 064F " & _
+            "0639 064A 062F 062A 0020 0627 0644 0645 062F 062E 0644 0627 062A 0020 0648 0631 0642 0645 0020 0627 0644 0625 0630 0646 0020 0627 0644 0633 0627 0628 " & _
+            "0642 061B 0020 062A 062D 0642 0642 0020 0642 0628 0644 0020 0625 0639 0627 062F 0629 0020 0627 0644 0637 0628 0627 0639 0629 002E")
     End Select
 End Function
 
@@ -309,11 +313,11 @@ End Function
 
 Public Sub PrintAndPost()
     Static busy As Boolean
-    Dim serial As String
+    Dim serial As String, nextSerial As String
     Dim title As String, message As String, entity As String, printed As Boolean
     Dim logRow As Long, footerRow As Long, originalFooter As Long, logAdded As Boolean, insertedRow As Boolean
     Dim rowBackup As Variant, footerBackup As Variant, oldEvents As Boolean, eventsCaptured As Boolean
-    Dim saveSucceeded As Boolean, errorDetails As String
+    Dim saveSucceeded As Boolean, errorDetails As String, inputBackup As Collection
     If busy Then Exit Sub
     busy = True
     On Error GoTo Failed
@@ -329,6 +333,8 @@ Public Sub PrintAndPost()
     If IsError(Sheet1.Range("C5").Value2) Then message = ArabicText(416): GoTo Done
     entity = Trim$(CStr(Sheet1.Range("C5").Value2))
     If Len(entity) = 0 Then message = ArabicText(416): GoTo Done
+    nextSerial = ThisWorkbook.NextVoucher(serial)
+    If Sheet1.ProtectContents Then Err.Raise vbObjectError + 733, "PrintAndPost", ArabicText(418)
     logRow = AvailableLogRow(serial, footerRow)
     Sheet1.Activate
     ' Excel's print dialog selects the installed printer and copy count, then prints.
@@ -352,14 +358,12 @@ Public Sub PrintAndPost()
     WriteLogRow logRow, serial, entity
     Sheet2.Cells(footerRow, 6).Formula = "=SUM(F4:F" & (footerRow - 1) & ")"
     If insertedRow Then Sheet2.Cells(footerRow, 7).Formula = Replace(CStr(footerBackup(1, 2)), "G" & (originalFooter - 1), "G" & (footerRow - 1))
-    Application.EnableEvents = oldEvents
-    ThisWorkbook.Save
-    If ThisWorkbook.Saved And CStr(Sheet1.Range("C4").Value2) <> serial Then
-        saveSucceeded = True
-        message = ArabicText(419)
-    Else
-        message = ArabicText(414)
-    End If
+    Set inputBackup = SnapshotVoucherInputs()
+    ClearVoucherInputs inputBackup
+    Sheet1.Calculate
+    ThisWorkbook.SavePostedVoucher
+    saveSucceeded = True
+    message = ArabicText(419) & vbCrLf & nextSerial
     GoTo Done
 Failed:
     errorDetails = Err.Description
@@ -376,6 +380,12 @@ Done:
             Sheet2.Range("A" & logRow & ":G" & logRow).Formula = rowBackup
         End If
         Sheet2.Range("F" & footerRow & ":G" & footerRow).Formula = footerBackup
+    End If
+    If (Not saveSucceeded) And (Not (inputBackup Is Nothing)) Then
+        Application.EnableEvents = False
+        RestoreVoucherInputs inputBackup
+        Sheet1.Calculate
+        Sheet2.Calculate
     End If
     If eventsCaptured Then Application.EnableEvents = oldEvents
     busy = False
@@ -418,4 +428,27 @@ Private Sub WriteLogRow(ByVal targetRow As Long, ByVal serial As String, ByVal e
     record(1, 6) = Sheet1.Range("G7").Value2
     Sheet2.Range("B" & targetRow & ":G" & targetRow).Value2 = record
     Sheet2.Cells(targetRow, 1).Formula = "=ROW()-3"
+End Sub
+
+
+Private Function SnapshotVoucherInputs() As Collection
+    Dim backup As New Collection, cell As Range
+    For Each cell In Sheet1.Range("C5,B6,D6,F6,B10:F21,H10:H21").Cells
+        If Not cell.HasFormula Then backup.Add Array(cell.Address(False, False), cell.Formula)
+    Next cell
+    Set SnapshotVoucherInputs = backup
+End Function
+
+Private Sub ClearVoucherInputs(ByVal backup As Collection)
+    Dim item As Variant
+    For Each item In backup
+        Sheet1.Range(CStr(item(0))).MergeArea.ClearContents
+    Next item
+End Sub
+
+Private Sub RestoreVoucherInputs(ByVal backup As Collection)
+    Dim item As Variant
+    For Each item In backup
+        Sheet1.Range(CStr(item(0))).Formula = item(1)
+    Next item
 End Sub

@@ -34,7 +34,7 @@ Private Sub Workbook_Open()
     On Error GoTo 0
 End Sub
 
-Private Function NextVoucher(ByVal current As String) As String
+Public Function NextVoucher(ByVal current As String) As String
     Dim i As Long, digits As String, prefix As String, n As Variant
     current = Trim$(Module1.LatinDigits(current))
     i = Len(current)
@@ -163,4 +163,29 @@ Private Sub FitAmountRow()
     End If
 Done:
     Adjusting = False
+End Sub
+
+
+Public Sub SavePostedVoucher()
+    Dim oldEvents As Boolean, errorNumber As Long, errorText As String
+    If PendingNumber Or InternalSave Then Err.Raise vbObjectError + 730, "SavePostedVoucher", Module1.ArabicText(422)
+    If Me.ReadOnly Then Err.Raise vbObjectError + 731, "SavePostedVoucher", Module1.ArabicText(404)
+    oldEvents = Application.EnableEvents
+    On Error GoTo Failed
+    InternalSave = True
+    Application.EnableEvents = False
+    PrepareNumber
+    Sheet2.Calculate
+    Me.Save
+    If Not Me.Saved Then Err.Raise vbObjectError + 732, "SavePostedVoucher", Module1.ArabicText(422)
+    PendingNumber = False
+    InternalSave = False
+    Application.EnableEvents = oldEvents
+    Exit Sub
+Failed:
+    errorNumber = Err.Number: errorText = Err.Description
+    RestoreNumber
+    InternalSave = False
+    Application.EnableEvents = oldEvents
+    Err.Raise errorNumber, "SavePostedVoucher", errorText
 End Sub
