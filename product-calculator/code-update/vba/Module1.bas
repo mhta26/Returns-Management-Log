@@ -104,14 +104,12 @@ Public Sub SearchProducts()
     If Searching Then Exit Sub
     oldEvents = Application.EnableEvents
     On Error GoTo Failed
-    If ActiveWorkbook Is ThisWorkbook And ActiveSheet Is Sheet1 Then
-        If ActiveCell.Row >= 6 And ActiveCell.Row <= 30 Then destination = ActiveCell.Row
-    End If
-    If destination = 0 Then
-        For r = 6 To 30
-            If Len(CStr(Sheet1.Cells(r, 3).Value2)) = 0 Then destination = r: Exit For
-        Next r
-    End If
+    ThisWorkbook.EnableFormulaProtection
+    For r = 6 To 30
+        If Not IsError(Sheet1.Cells(r, 3).Value2) Then
+            If Len(Trim$(CStr(Sheet1.Cells(r, 3).Value2))) = 0 Then destination = r: Exit For
+        End If
+    Next r
     If destination = 0 Then Alert Caption(16), vbInformation: Exit Sub
     Searching = True
     Sheet2.Calculate
