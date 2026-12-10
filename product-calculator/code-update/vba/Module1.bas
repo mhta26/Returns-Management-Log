@@ -100,6 +100,7 @@ Public Sub SearchProducts()
     Dim destination As Long, r As Long, picked As Long, ChosenCode As String, ChosenName As String
     Dim dialog As SearchWindow, oldEvents As Boolean, errorText As String
     Dim oldName As Variant, oldCode As Variant, backedUp As Boolean
+    Dim oldVisibleCode As Variant, oldCodeFormat As Variant
     If Searching Then Exit Sub
     oldEvents = Application.EnableEvents
     On Error GoTo Failed
@@ -133,11 +134,16 @@ Public Sub SearchProducts()
     End If
     oldName = Sheet1.Cells(destination, 3).Formula
     oldCode = Sheet1.Cells(destination, 17).Value2
+    oldVisibleCode = Sheet1.Cells(destination, 2).Formula
+    oldCodeFormat = Sheet1.Cells(destination, 2).NumberFormat
     backedUp = True
     Application.EnableEvents = False
     Sheet1.Cells(destination, 17).NumberFormat = "@"
     Sheet1.Cells(destination, 17).Value2 = ChosenCode
     Sheet1.Cells(destination, 3).Value2 = ChosenName
+    Sheet1.Cells(destination, 2).NumberFormat = "@"
+    Sheet1.Cells(destination, 2).Value2 = ChosenCode
+    If CStr(Sheet1.Cells(destination, 2).Value2) <> ChosenCode Then Err.Raise vbObjectError + 810, "SearchProducts", Caption(20)
     Sheet1.Calculate
     Sheet1.Activate
     Sheet1.Cells(destination, 4).Select
@@ -150,6 +156,8 @@ Failed:
     On Error Resume Next
     If backedUp Then
         Application.EnableEvents = False
+        Sheet1.Cells(destination, 2).NumberFormat = oldCodeFormat
+        Sheet1.Cells(destination, 2).Formula = oldVisibleCode
         Sheet1.Cells(destination, 3).Formula = oldName
         Sheet1.Cells(destination, 17).Value2 = oldCode
     End If
