@@ -22,11 +22,11 @@ Private Sub Worksheet_Change(ByVal Target As Range)
     oldEvents = Application.EnableEvents
     On Error GoTo Done
     Application.EnableEvents = False
-    catalog = "'" & Replace(Sheet2.Name, "'", "''") & "'!"
     For Each cell In affected.Cells
         rowText = CStr(cell.Row)
         Me.Cells(cell.Row, 2).NumberFormat = "General"
-        Me.Cells(cell.Row, 2).Formula = "=IF(OR(C" & rowText & "="""",N($P" & rowText & ")<1),"""",IFERROR(INDEX(" & catalog & "$A$5:$A$266,$P" & rowText & ")&"""",""""))"
+        Me.Cells(cell.Row, 2).Formula = "=IF(OR(C" & rowText & "="""",N($P" & rowText & ")<1),"""",IFERROR(INDEX(PC_Codes,$P" & rowText & ")&"""",""""))"
+        Me.Cells(cell.Row, 2).Locked = True
     Next cell
     Me.Calculate
 Done:

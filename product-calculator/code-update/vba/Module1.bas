@@ -100,11 +100,12 @@ Public Sub SearchProducts()
     Dim destination As Long, r As Long, picked As Long, ChosenCode As String, ChosenName As String
     Dim dialog As SearchWindow, oldEvents As Boolean, errorText As String
     Dim oldName As Variant, oldCode As Variant, backedUp As Boolean
-    Dim oldVisibleCode As Variant, oldCodeFormat As Variant
+    Dim oldVisibleCode As Variant, oldCodeFormat As Variant, oldCodeLocked As Boolean
     If Searching Then Exit Sub
     oldEvents = Application.EnableEvents
     On Error GoTo Failed
     ThisWorkbook.EnableFormulaProtection
+    ThisWorkbook.RefreshCatalog
     For r = 6 To 30
         If Not IsError(Sheet1.Cells(r, 3).Value2) Then
             If Len(Trim$(CStr(Sheet1.Cells(r, 3).Value2))) = 0 Then destination = r: Exit For
@@ -134,6 +135,7 @@ Public Sub SearchProducts()
     oldCode = Sheet1.Cells(destination, 17).Value2
     oldVisibleCode = Sheet1.Cells(destination, 2).Formula
     oldCodeFormat = Sheet1.Cells(destination, 2).NumberFormat
+    oldCodeLocked = Sheet1.Cells(destination, 2).Locked
     backedUp = True
     Application.EnableEvents = False
     Sheet1.Cells(destination, 17).NumberFormat = "@"
@@ -141,6 +143,7 @@ Public Sub SearchProducts()
     Sheet1.Cells(destination, 3).Value2 = ChosenName
     Sheet1.Cells(destination, 2).NumberFormat = "@"
     Sheet1.Cells(destination, 2).Value2 = ChosenCode
+    Sheet1.Cells(destination, 2).Locked = False
     If CStr(Sheet1.Cells(destination, 2).Value2) <> ChosenCode Then Err.Raise vbObjectError + 810, "SearchProducts", Caption(20)
     Sheet1.Calculate
     Sheet1.Activate
@@ -156,6 +159,7 @@ Failed:
         Application.EnableEvents = False
         Sheet1.Cells(destination, 2).NumberFormat = oldCodeFormat
         Sheet1.Cells(destination, 2).Formula = oldVisibleCode
+        Sheet1.Cells(destination, 2).Locked = oldCodeLocked
         Sheet1.Cells(destination, 3).Formula = oldName
         Sheet1.Cells(destination, 17).Value2 = oldCode
     End If
