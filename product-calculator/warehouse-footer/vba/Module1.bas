@@ -100,11 +100,10 @@ Public Sub SearchProducts()
     Dim destination As Long, r As Long, picked As Long, ChosenCode As String, ChosenName As String
     Dim dialog As SearchWindow, oldEvents As Boolean, errorText As String
     Dim oldName As Variant, oldCode As Variant, backedUp As Boolean
-    Dim oldVisibleCode As Variant, oldCodeFormat As Variant, oldCodeLocked As Boolean
+    Dim oldVisibleCode As Variant, oldCodeFormat As Variant
     If Searching Then Exit Sub
     oldEvents = Application.EnableEvents
     On Error GoTo Failed
-    ThisWorkbook.EnableFormulaProtection
     ThisWorkbook.RefreshCatalog
     For r = EntryRange("PC_EntryNames").Row To EntryRange("PC_EntryNames").Row + EntryRange("PC_EntryNames").Rows.Count - 1
         If Not IsError(Sheet1.Cells(r, EntryRange("PC_EntryNames").Column).Value2) Then
@@ -135,7 +134,6 @@ Public Sub SearchProducts()
     oldCode = Sheet1.Cells(destination, EntryRange("PC_EntryKeys").Column).Value2
     oldVisibleCode = Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).Formula
     oldCodeFormat = Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).NumberFormat
-    oldCodeLocked = Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).Locked
     backedUp = True
     Application.EnableEvents = False
     Sheet1.Cells(destination, EntryRange("PC_EntryKeys").Column).NumberFormat = "@"
@@ -143,7 +141,6 @@ Public Sub SearchProducts()
     Sheet1.Cells(destination, EntryRange("PC_EntryNames").Column).Value2 = ChosenName
     Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).NumberFormat = "@"
     Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).Value2 = ChosenCode
-    Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).Locked = False
     If CStr(Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).Value2) <> ChosenCode Then Err.Raise vbObjectError + 810, "SearchProducts", Caption(20)
     Sheet1.Calculate
     Sheet1.Activate
@@ -159,7 +156,6 @@ Failed:
         Application.EnableEvents = False
         Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).NumberFormat = oldCodeFormat
         Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).Formula = oldVisibleCode
-        Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).Locked = oldCodeLocked
         Sheet1.Cells(destination, EntryRange("PC_EntryNames").Column).Formula = oldName
         Sheet1.Cells(destination, EntryRange("PC_EntryKeys").Column).Value2 = oldCode
     End If
@@ -182,99 +178,6 @@ Public Sub ResetVisibleCode(ByVal r As Long)
     indexAddress = Sheet1.Cells(r, EntryRange("PC_EntryIndex").Column).Address(False, False)
     target.NumberFormat = "General"
     target.Formula = "=IF(OR(" & nameAddress & "="""",N(" & indexAddress & ")<1),"""",IFERROR(INDEX(PC_Codes," & indexAddress & ")&"""",""""))"
-    target.Locked = True
-End Sub
-
-Public Sub InsertTableRow()
-    EditTableStructure True, True
-End Sub
-
-Public Sub DeleteTableRow()
-    EditTableStructure True, False
-End Sub
-
-Public Sub InsertTableColumn()
-    EditTableStructure False, True
-End Sub
-
-Public Sub DeleteTableColumn()
-    EditTableStructure False, False
-End Sub
-
-Private Sub EditTableStructure(ByVal rowsMode As Boolean, ByVal insertMode As Boolean)
-    Dim ws As Worksheet, selected As Range, oldEvents As Boolean, errorText As String
-    Dim firstRow As Long, oldLast As Long, added As Long, insertedAt As Long
-    oldEvents = Application.EnableEvents
-    On Error GoTo Failed
-    If Not ActiveWorkbook Is ThisWorkbook Then Exit Sub
-    If TypeName(Selection) <> "Range" Then Exit Sub
-    Set ws = ActiveSheet
-    Set selected = Selection
-    If Not insertMode Then
-        If Alert(StructureCaption(1), vbYesNo + vbQuestion) <> vbYes Then Exit Sub
-    End If
-    Application.EnableEvents = False
-    ws.Unprotect
-    If ws Is Sheet1 And rowsMode And insertMode Then
-        firstRow = EntryRange("PC_EntryNames").Row
-        oldLast = firstRow + EntryRange("PC_EntryNames").Rows.Count - 1
-        insertedAt = selected.Row
-        added = selected.Rows.Count
-    End If
-    If rowsMode Then
-        If insertMode Then selected.EntireRow.Insert Shift:=xlShiftDown Else selected.EntireRow.Delete
-    Else
-        If insertMode Then selected.EntireColumn.Insert Shift:=xlShiftToRight Else selected.EntireColumn.Delete
-    End If
-    If ws Is Sheet1 And rowsMode And insertMode Then
-        If insertedAt >= firstRow And insertedAt <= oldLast + 1 Then PrepareInsertedRows firstRow, oldLast, insertedAt, added
-    End If
-    GoTo Done
-Failed:
-    errorText = Err.Description
-Done:
-    On Error Resume Next
-    ThisWorkbook.EnableFormulaProtection
-    ThisWorkbook.RefreshCatalog
-    Application.EnableEvents = oldEvents
-    If Len(errorText) > 0 Then Alert errorText, vbExclamation
-    On Error GoTo 0
-End Sub
-
-Private Function StructureCaption(ByVal id As Long) As String
-    StructureCaption = ChrW(&H633) & ChrW(&H64A) & ChrW(&H64F) & ChrW(&H62D) & ChrW(&H630) & ChrW(&H641) & ChrW(&H20) & ChrW(&H627) & ChrW(&H644) & ChrW(&H635) & ChrW(&H641) & ChrW(&H20) & _
-        ChrW(&H623) & ChrW(&H648) & ChrW(&H20) & ChrW(&H627) & ChrW(&H644) & ChrW(&H639) & ChrW(&H645) & ChrW(&H648) & ChrW(&H62F) & ChrW(&H20) & ChrW(&H627) & ChrW(&H644) & _
-        ChrW(&H645) & ChrW(&H62D) & ChrW(&H62F) & ChrW(&H62F) & ChrW(&H20) & ChrW(&H645) & ChrW(&H639) & ChrW(&H20) & ChrW(&H628) & ChrW(&H64A) & ChrW(&H627) & ChrW(&H646) & _
-        ChrW(&H627) & ChrW(&H62A) & ChrW(&H647) & ChrW(&H20) & ChrW(&H648) & ChrW(&H645) & ChrW(&H639) & ChrW(&H627) & ChrW(&H62F) & ChrW(&H644) & ChrW(&H627) & ChrW(&H62A) & _
-        ChrW(&H647) & ChrW(&H2E) & ChrW(&H20) & ChrW(&H647) & ChrW(&H644) & ChrW(&H20) & ChrW(&H62A) & ChrW(&H631) & ChrW(&H64A) & ChrW(&H62F) & ChrW(&H20) & ChrW(&H627) & _
-        ChrW(&H644) & ChrW(&H645) & ChrW(&H62A) & ChrW(&H627) & ChrW(&H628) & ChrW(&H639) & ChrW(&H629) & ChrW(&H61F)
-End Function
-
-Private Sub PrepareInsertedRows(ByVal firstRow As Long, ByVal oldLast As Long, ByVal insertedAt As Long, ByVal added As Long)
-    Dim names As Variant, key As Variant, field As Range, r As Long, c As Long, sourceRow As Long, lastColumn As Long, letters As String, totalRow As Long
-    names = Array("PC_EntryNames", "PC_EntryCodes", "PC_EntryKeys", "PC_EntryIndex", "PC_EntryQuantity")
-    For Each key In names
-        Set field = EntryRange(CStr(key))
-        ThisWorkbook.Names.Add Name:=CStr(key), RefersTo:="='" & Replace(Sheet1.Name, "'", "''") & "'!" & Sheet1.Range(Sheet1.Cells(firstRow, field.Column), Sheet1.Cells(oldLast + added, field.Column + field.Columns.Count - 1)).Address
-    Next key
-    sourceRow = insertedAt - 1
-    If insertedAt = firstRow Then sourceRow = insertedAt + added
-    lastColumn = Sheet1.UsedRange.Column + Sheet1.UsedRange.Columns.Count - 1
-    For r = insertedAt To insertedAt + added - 1
-        For c = 1 To lastColumn
-            If Sheet1.Cells(sourceRow, c).HasFormula Then
-                Sheet1.Cells(r, c).FormulaR1C1 = Sheet1.Cells(sourceRow, c).FormulaR1C1
-                Sheet1.Cells(r, c).Locked = True
-            End If
-        Next c
-    Next r
-    totalRow = oldLast + added + 1
-    For c = 1 To lastColumn
-        If Sheet1.Cells(totalRow, c).HasFormula Then
-            letters = Split(Sheet1.Cells(1, c).Address, "$")(1)
-            Sheet1.Cells(totalRow, c).Formula = Replace(CStr(Sheet1.Cells(totalRow, c).Formula), ":" & letters & CStr(oldLast) & ")", ":" & letters & CStr(oldLast + added) & ")")
-        End If
-    Next c
 End Sub
 
 Public Function CatalogData() As Variant
@@ -291,36 +194,3 @@ Public Function CatalogData() As Variant
     CatalogData = result
 End Function
 
-Public Sub CreateStructureTools()
-    Dim ws As Worksheet, names As Variant, i As Long, tool As Shape, anchor As Range
-    names = Array("InsertTableRow", "DeleteTableRow", "InsertTableColumn", "DeleteTableColumn")
-    On Error Resume Next
-    For Each ws In ThisWorkbook.Worksheets
-        For i = 0 To 3
-            ws.Shapes("pcStructure" & CStr(i)).Delete
-            If ws Is Sheet1 Then Set anchor = ws.Range("R3") Else Set anchor = ws.Range("I3")
-            Set tool = ws.Shapes.AddShape(msoShapeRoundedRectangle, anchor.Left, anchor.Top + i * 36, 145, 28)
-            tool.Name = "pcStructure" & CStr(i)
-            tool.OnAction = "'" & Replace(ThisWorkbook.Name, "'", "''") & "'!Module1." & CStr(names(i))
-            tool.Fill.ForeColor.RGB = RGB(30, 58, 95)
-            tool.Line.ForeColor.RGB = RGB(158, 185, 207)
-            tool.TextFrame.Characters.Text = ToolCaption(i)
-            tool.TextFrame.Characters.Font.Name = "Arial"
-            tool.TextFrame.Characters.Font.Size = 11
-            tool.TextFrame.Characters.Font.Color = vbWhite
-            tool.TextFrame.HorizontalAlignment = xlHAlignCenter
-            tool.TextFrame.VerticalAlignment = xlVAlignCenter
-            tool.DrawingObject.PrintObject = False
-        Next i
-    Next ws
-    On Error GoTo 0
-End Sub
-
-Private Function ToolCaption(ByVal id As Long) As String
-    Select Case id
-    Case 0: ToolCaption = ChrW(&H625) & ChrW(&H636) & ChrW(&H627) & ChrW(&H641) & ChrW(&H629) & ChrW(&H20) & ChrW(&H635) & ChrW(&H641)
-    Case 1: ToolCaption = ChrW(&H62D) & ChrW(&H630) & ChrW(&H641) & ChrW(&H20) & ChrW(&H635) & ChrW(&H641)
-    Case 2: ToolCaption = ChrW(&H625) & ChrW(&H636) & ChrW(&H627) & ChrW(&H641) & ChrW(&H629) & ChrW(&H20) & ChrW(&H639) & ChrW(&H645) & ChrW(&H648) & ChrW(&H62F)
-    Case 3: ToolCaption = ChrW(&H62D) & ChrW(&H630) & ChrW(&H641) & ChrW(&H20) & ChrW(&H639) & ChrW(&H645) & ChrW(&H648) & ChrW(&H62F)
-    End Select
-End Function
