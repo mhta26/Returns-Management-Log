@@ -22,7 +22,7 @@ Private Sub Worksheet_Change(ByVal Target As Range)
     priceCol = Module1.EntryRange("PC_CartonPrices").Column
     boxPriceCol = Module1.EntryRange("PC_BoxPrices").Column
     piecePriceCol = Module1.EntryRange("PC_UnitPrices").Column
-    firstRow = Module1.EntryRange("PC_Codes").Row
+    firstRow = Module1.EntryRange("PC_CatalogHeader").Row + 1
     lastRow = Application.Max(firstRow, Me.Cells(Me.Rows.Count, codeCol).End(xlUp).Row, Me.Cells(Me.Rows.Count, nameCol).End(xlUp).Row)
     Set affected = Intersect(Target, Me.Range(Me.Cells(firstRow, 1), Me.Cells(lastRow, Me.UsedRange.Columns.Count)))
     If affected Is Nothing Then Exit Sub
@@ -37,12 +37,15 @@ Private Sub Worksheet_Change(ByVal Target As Range)
                 priceRef = Me.Cells(r, priceCol).Address(False, False)
                 If Not Me.Cells(r, totalCol).HasFormula And Len(CStr(Me.Cells(r, totalCol).Value2)) = 0 Then
                     Me.Cells(r, totalCol).Formula = "=IF(OR(" & boxRef & "=""""," & pieceRef & "=""""),""""," & boxRef & "*" & pieceRef & ")"
+                    Me.Cells(r, totalCol).Locked = True
                 End If
                 If Not Me.Cells(r, boxPriceCol).HasFormula And Len(CStr(Me.Cells(r, boxPriceCol).Value2)) = 0 Then
                     Me.Cells(r, boxPriceCol).Formula = "=IF(OR(" & priceRef & "=""""," & boxRef & "=""""," & boxRef & "=0),""""," & priceRef & "/" & boxRef & ")"
+                    Me.Cells(r, boxPriceCol).Locked = True
                 End If
                 If Not Me.Cells(r, piecePriceCol).HasFormula And Len(CStr(Me.Cells(r, piecePriceCol).Value2)) = 0 Then
                     Me.Cells(r, piecePriceCol).Formula = "=IF(OR(" & priceRef & "=""""," & totalRef & "=""""," & totalRef & "=0),""""," & priceRef & "/" & totalRef & ")"
+                    Me.Cells(r, piecePriceCol).Locked = True
                 End If
             End If
         Next rowRange

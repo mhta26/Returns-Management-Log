@@ -104,6 +104,8 @@ Public Sub SearchProducts()
     If Searching Then Exit Sub
     oldEvents = Application.EnableEvents
     On Error GoTo Failed
+    ThisWorkbook.EnableFormulaProtection
+    SyncEntryRows
     ThisWorkbook.RefreshCatalog
     For r = EntryRange("PC_EntryNames").Row To EntryRange("PC_EntryNames").Row + EntryRange("PC_EntryNames").Rows.Count - 1
         If Not IsError(Sheet1.Cells(r, EntryRange("PC_EntryNames").Column).Value2) Then
@@ -141,6 +143,7 @@ Public Sub SearchProducts()
     Sheet1.Cells(destination, EntryRange("PC_EntryNames").Column).Value2 = ChosenName
     Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).NumberFormat = "@"
     Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).Value2 = ChosenCode
+    Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).Locked = False
     If CStr(Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).Value2) <> ChosenCode Then Err.Raise vbObjectError + 810, "SearchProducts", Caption(20)
     Sheet1.Calculate
     Sheet1.Activate
@@ -156,6 +159,7 @@ Failed:
         Application.EnableEvents = False
         Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).NumberFormat = oldCodeFormat
         Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).Formula = oldVisibleCode
+        Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).Locked = Sheet1.Cells(destination, EntryRange("PC_EntryCodes").Column).HasFormula
         Sheet1.Cells(destination, EntryRange("PC_EntryNames").Column).Formula = oldName
         Sheet1.Cells(destination, EntryRange("PC_EntryKeys").Column).Value2 = oldCode
     End If
@@ -178,6 +182,7 @@ Public Sub ResetVisibleCode(ByVal r As Long)
     indexAddress = Sheet1.Cells(r, EntryRange("PC_EntryIndex").Column).Address(False, False)
     target.NumberFormat = "General"
     target.Formula = "=IF(OR(" & nameAddress & "="""",N(" & indexAddress & ")<1),"""",IFERROR(INDEX(PC_Codes," & indexAddress & ")&"""",""""))"
+    target.Locked = True
 End Sub
 
 Public Function CatalogData() As Variant
@@ -194,3 +199,73 @@ Public Function CatalogData() As Variant
     CatalogData = result
 End Function
 
+
+
+Public Sub ClearProductInputs(ByVal r As Long)
+    Dim fields As Variant, key As Variant, cells As Range, cell As Range
+    fields = Array("PC_EntryKeys", "PC_EntryQuantity", "PC_EntryDiscount", "PC_EntryExpiry", "PC_EntryNotes")
+    For Each key In fields
+        Set cells = Intersect(Sheet1.Rows(r), EntryRange(CStr(key)))
+        If Not cells Is Nothing Then
+            For Each cell In cells.Cells
+                If Not cell.HasFormula Then cell.ClearContents
+            Next cell
+        End If
+    Next key
+End Sub
+
+Public Sub SyncEntryRows()
+    Dim firstRow As Long, lastRow As Long, rowCount As Long, templateRow As Long, r As Long, c As Long, lastColumn As Long
+    Dim fields As Variant, key As Variant, field As Range, oldEvents As Boolean, firstName As String, lastName As String, nameAddress As String, colLetter As String
+    oldEvents = Application.EnableEvents
+    On Error GoTo Done
+    firstRow = EntryRange("PC_EntryHeader").Row + EntryRange("PC_EntryHeader").Rows.Count
+    lastRow = EntryRange("PC_EntryTotalRow").Row - 1
+    If lastRow < firstRow Then Exit Sub
+    rowCount = lastRow - firstRow + 1
+    If EntryRange("PC_EntryNames").Row = firstRow And EntryRange("PC_EntryNames").Rows.Count = rowCount Then
+        If Application.CountA(EntryRange("PC_EntryIndex")) = rowCount Then Exit Sub
+    End If
+    Application.EnableEvents = False
+    fields = Array("PC_EntryNames", "PC_EntryCodes", "PC_EntryKeys", "PC_EntryIndex", "PC_EntryQuantity", "PC_EntryDiscount", "PC_EntryExpiry", "PC_EntryNotes", "PC_EntryOrdinal")
+    For Each key In fields
+        Set field = EntryRange(CStr(key))
+        ThisWorkbook.Names.Add Name:=CStr(key), RefersTo:="='" & Replace(Sheet1.Name, "'", "''") & "'!" & Sheet1.Range(Sheet1.Cells(firstRow, field.Column), Sheet1.Cells(lastRow, field.Column + field.Columns.Count - 1)).Address
+    Next key
+    For r = firstRow To lastRow
+        If Sheet1.Cells(r, EntryRange("PC_EntryIndex").Column).HasFormula Then templateRow = r: Exit For
+    Next r
+    If templateRow = 0 Then GoTo Done
+    lastColumn = Sheet1.UsedRange.Column + Sheet1.UsedRange.Columns.Count - 1
+    For r = firstRow To lastRow
+        For c = 1 To lastColumn
+            If Sheet1.Cells(templateRow, c).HasFormula And Not Sheet1.Cells(r, c).HasFormula Then
+                If Len(CStr(Sheet1.Cells(r, c).Value2)) = 0 Then
+                    Sheet1.Cells(r, c).FormulaR1C1 = Sheet1.Cells(templateRow, c).FormulaR1C1
+                    Sheet1.Cells(r, c).Locked = True
+                End If
+            End If
+        Next c
+        If Not Sheet1.Cells(r, EntryRange("PC_EntryCodes").Column).HasFormula Then
+            If Len(CStr(Sheet1.Cells(r, EntryRange("PC_EntryCodes").Column).Value2)) = 0 Then ResetVisibleCode r
+        End If
+        firstName = Sheet1.Cells(firstRow, EntryRange("PC_EntryNames").Column).Address(True, True)
+        nameAddress = Sheet1.Cells(r, EntryRange("PC_EntryNames").Column).Address(False, False)
+        With Sheet1.Cells(r, EntryRange("PC_EntryOrdinal").Column)
+            .Formula = "=IF(" & nameAddress & "="""","""",COUNTA(" & firstName & ":" & nameAddress & "))"
+            .Locked = True
+        End With
+    Next r
+    For c = 1 To lastColumn
+        With Sheet1.Cells(lastRow + 1, c)
+            If .HasFormula Then
+                If UCase$(Left$(CStr(.Formula), 5)) = "=SUM(" Then
+                    colLetter = Split(Sheet1.Cells(1, c).Address, "$")(1)
+                    .Formula = "=SUM(" & colLetter & CStr(firstRow) & ":" & colLetter & CStr(lastRow) & ")"
+                End If
+            End If
+        End With
+    Next c
+Done:
+    Application.EnableEvents = oldEvents
+End Sub

@@ -23,6 +23,9 @@ Private Sub Worksheet_Change(ByVal Target As Range)
     On Error GoTo Done
     Application.EnableEvents = False
     For Each cell In affected.Cells
+        If Not IsError(cell.Value2) Then
+            If Len(Trim$(CStr(cell.Value2))) = 0 Then Module1.ClearProductInputs cell.Row
+        End If
         Module1.ResetVisibleCode cell.Row
     Next cell
     Me.Calculate
